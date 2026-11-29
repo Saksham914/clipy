@@ -1,0 +1,23 @@
+# Configuration for the documentation link checker (.github/workflows/links.yml).
+# Keep formatting/output flags out of this file so lychee-action can control
+# its Markdown job summary output via CLI flags.
+
+# Retry transient external failures (timeouts, 429s, brief 5xx blips) before failing a PR.
+max_retries = 3
+retry_wait_time = 2
+timeout = 20
+
+# Validate #section anchors in local Markdown files and linked pages.
+include_fragments = "anchor-only"
+
+# Skip fenced code blocks and <code>/<pre> sections so placeholder URLs like
+# https://www.youtube.com/watch?v=<id> are not treated as live links.
+include_verbatim = false
+
+# Exclude domains that systematically block automated CI runners with HTTP 403
+# anti-bot challenges, instead of accepting 403 globally and masking real errors.
+exclude = [
+  '^https://(www\.)?linkedin\.com/',
+  '^https://(www\.)?producthunt\.com/',
+  '^https://(www\.)?npmjs\.com/',
+]

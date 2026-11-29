@@ -1,0 +1,38 @@
+# Link checker for READMEs and CONTRIBUTING.md.
+# No secrets, read-only token, every action pinned to a full commit SHA
+# (`scripts/workflow-pins.test.mjs`). Runs on pull requests touching Markdown or
+# link-check config, weekly on a schedule, and on manual dispatch.
+name: Links
+
+on:
+  pull_request:
+    paths:
+      - "**/*.md"
+      - ".github/workflows/links.yml"
+      - ".lychee.toml"
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: links-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check-links:
+    name: Check documentation links
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check links in READMEs and CONTRIBUTING
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          token: ${{ github.token }}
+          args: --verbose --no-progress --config .lychee.toml README.md CONTRIBUTING.md desktop/README.md plugins/*/README.md
